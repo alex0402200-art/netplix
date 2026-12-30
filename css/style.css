@@ -301,12 +301,13 @@ body.admin { background: var(--bg); }
 
 /* ---------- Isi artikel di halaman baca ---------- */
 #body.post-body { display: flex; flex-direction: column; gap: 16px; }
+.post-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.post-gallery.one { grid-template-columns: minmax(0, 1fr); width: 72%; align-self: center; }
 .post-figure {
-  align-self: center; width: 84%; margin: 8px auto;
-  padding: 10px; background: var(--panel);
-  border: 1px solid var(--line); border-radius: 16px;
+  margin: 0; min-width: 0; padding: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
-.post-figure img { width: 100%; height: auto; border-radius: 10px; }
+.post-figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
 
 /* ---------- Rekomendasi artikel lain ---------- */
 .related { margin-top: 36px; padding-top: 4px; }

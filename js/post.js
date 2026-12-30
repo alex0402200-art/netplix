@@ -78,8 +78,15 @@
 
     var body = $('body');
     body.textContent = '';
+    // Gambar yang berurutan dikelompokkan jadi satu baris berdampingan (2 kolom)
+    var gallery = null;
     blocks.forEach(function (b) {
       if (b.type === 'image') {
+        if (!gallery) {
+          gallery = document.createElement('div');
+          gallery.className = 'post-gallery';
+          body.appendChild(gallery);
+        }
         var fig = document.createElement('figure');
         fig.className = 'post-figure';
         var im = document.createElement('img');
@@ -88,12 +95,17 @@
         im.loading = 'lazy';
         im.decoding = 'async';
         fig.appendChild(im);
-        body.appendChild(fig);
+        gallery.appendChild(fig);
       } else {
+        gallery = null;
         var n = document.createElement('p');
         n.textContent = b.text;
         body.appendChild(n);
       }
+    });
+    // Satu gambar sendirian ditampilkan agak ke tengah, tidak selebar penuh
+    body.querySelectorAll('.post-gallery').forEach(function (g) {
+      if (g.children.length === 1) g.classList.add('one');
     });
 
     var link = NP.safeUrl(p.link_url);
