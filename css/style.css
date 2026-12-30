@@ -119,29 +119,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   margin: 26px 0 14px;
   overflow-wrap: anywhere;
 }
-.post-list { display: grid; gap: 12px; }
+/* Daftar artikel: 2 kolom berjejer, gambar kecil seperti poster */
+.post-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .post {
-  display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 14px;
-  padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
 }
 .post:active { background: var(--panel-2); }
-.post-thumb { width: 120px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--panel-2); }
+.post-thumb { width: 100%; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
 .post-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.post-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.post-body .tag { font-size: 11px; padding: 4px 8px; }
+.post-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 0 4px 4px; }
+.post-body .tag { font-size: 10px; padding: 3px 6px; }
 .post-title {
-  font-size: 15px; font-weight: 600; line-height: 1.3;
+  font-size: 13px; font-weight: 600; line-height: 1.3;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   overflow-wrap: anywhere;
 }
-.post-excerpt {
-  font-size: 13px; color: var(--muted); line-height: 1.4;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.post-meta { display: flex; gap: 6px; font-size: 12px; color: var(--dim); flex-wrap: wrap; }
+.post-excerpt { display: none; }
+.post-meta { display: flex; gap: 4px; font-size: 11px; color: var(--dim); flex-wrap: wrap; }
 .post-meta .sep { color: var(--dim); }
-.chev { color: var(--muted); display: flex; }
-.chev .ic { width: 20px; height: 20px; }
+.chev { display: none; }
 
 .msg { padding: 40px 24px; text-align: center; color: var(--muted); }
 .msg.err { color: var(--red); }
