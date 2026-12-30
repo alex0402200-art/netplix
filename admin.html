@@ -44,7 +44,13 @@
 
   <!-- Panel admin -->
   <section id="panel" hidden>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-go="tulis">Tulis artikel</button>
+      <button type="button" data-go="beranda">Beranda</button>
+      <button type="button" data-go="kelola">Kelola</button>
+    </nav>
 
+    <div class="pane" data-pane="tulis">
     <h1 class="a-title" id="formTitle">Tambah artikel</h1>
 
     <div id="editBanner" class="edit-banner" hidden>
@@ -93,7 +99,9 @@
       <button id="btnTambah" class="btn" type="submit">Terbitkan</button>
       <p id="status" class="status" role="status"></p>
     </form>
+    </div>
 
+    <div class="pane" data-pane="kelola" hidden>
     <section class="a-block">
       <h2 class="a-sub">Kategori</h2>
       <form id="formKat" class="kat-form" novalidate>
@@ -103,7 +111,9 @@
       <p id="katStatus" class="status" role="status"></p>
       <div id="katList" class="list"></div>
     </section>
+    </div>
 
+    <div class="pane" data-pane="beranda" hidden>
     <section class="a-block">
       <h2 class="a-sub">Halaman depan</h2>
       <p class="hint">Banner ditampilkan lebar penuh di paling atas halaman utama. Ukuran yang disarankan 16:9, misalnya 1280 x 720.</p>
@@ -131,11 +141,14 @@
         <p id="homeStatus" class="status" role="status"></p>
       </form>
     </section>
+    </div>
 
+    <div class="pane" data-pane="kelola" hidden>
     <section class="a-block">
       <h2 class="a-sub">Artikel yang sudah ada</h2>
       <div id="daftar" class="list"></div>
     </section>
+    </div>
 
   </section>
 

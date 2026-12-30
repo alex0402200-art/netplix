@@ -71,6 +71,7 @@
     boot.hidden = true; loginView.hidden = true; panelView.hidden = false; btnKeluar.hidden = false;
     loadCategories();
     loadHomeSettings();
+    showPane('tulis');
     if (C.ADMIN_LIST !== false) loadList();
   }
 
@@ -314,6 +315,7 @@
   var editing = null; // baris artikel yang sedang diedit, atau null
 
   function startEdit(p) {
+    showPane('tulis');
     editing = p;
     $('judul').value = p.title || '';
     $('kategori').value = p.category_id || '';
@@ -428,6 +430,16 @@
   });
 
   renderBlocks();
+
+  /* ---- Tab: Tulis artikel / Halaman depan / Kelola ---- */
+  function showPane(name) {
+    document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === name); });
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('#tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { showPane(b.dataset.go); });
+  });
 
   /* ---- Halaman depan: banner sampul & teks sambutan ----
      Disimpan di tabel site_settings (lihat supabase/migrate-home.sql):

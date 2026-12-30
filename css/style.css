@@ -361,3 +361,18 @@ body.admin { background: var(--bg); }
 
 /* Tombol download di tengah, bisa diletakkan di antara paragraf */
 .dl-wrap { display: flex; justify-content: center; }
+
+/* ---------- Admin: tab navigasi ---------- */
+.tabs {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 6px;
+  padding: 10px 0 12px; background: var(--bg);
+}
+.tabs button {
+  flex: 1; height: 40px; border-radius: 10px;
+  border: 1px solid #333c4f; background: transparent;
+  color: var(--ink-2); font-size: 14px; font-weight: 600;
+}
+.tabs button.on { background: var(--gold); border-color: var(--gold); color: #0b0d12; }
+
+/* Tombol tambah blok tidak turun ke baris kedua di layar kecil */
+.block-actions .btn.small { white-space: nowrap; font-size: 13px; padding: 0 10px; }
