@@ -78,6 +78,14 @@
 
     var body = $('body');
     body.textContent = '';
+    // Tombol download: tampil di posisi blok "download"; kalau tidak ada, di paling bawah
+    var link = NP.safeUrl(p.link_url);
+    var dl = $('download');
+    var wrap = document.createElement('div');
+    wrap.className = 'dl-wrap';
+    if (link) { dl.href = link; dl.hidden = false; wrap.appendChild(dl); }
+    var placed = false;
+
     // Gambar yang berurutan dikelompokkan jadi satu baris berdampingan (2 kolom)
     var gallery = null;
     blocks.forEach(function (b) {
@@ -96,6 +104,9 @@
         im.decoding = 'async';
         fig.appendChild(im);
         gallery.appendChild(fig);
+      } else if (b.type === 'download') {
+        gallery = null;
+        if (link && !placed) { body.appendChild(wrap); placed = true; }
       } else {
         gallery = null;
         var n = document.createElement('p');
@@ -108,12 +119,7 @@
       if (g.children.length === 1) g.classList.add('one');
     });
 
-    var link = NP.safeUrl(p.link_url);
-    if (link) {
-      var a = $('download');
-      a.href = link;
-      a.hidden = false;
-    }
+    if (link && !placed) body.appendChild(wrap);
 
     $('pesan').hidden = true;
     $('post').hidden = false;

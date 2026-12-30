@@ -29,6 +29,7 @@
             if (!b || typeof b !== 'object') return false;
             if (b.type === 'image') return !!safeUrl(b.url);
             if (b.type === 'text') return !!String(b.text || '').trim();
+            if (b.type === 'download') return true;
             return false;
           });
         }

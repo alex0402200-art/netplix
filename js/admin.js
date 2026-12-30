@@ -239,7 +239,7 @@
     blocks.forEach(function (b, i) {
       var card = el('div', 'block');
       var head = el('div', 'block-head');
-      head.appendChild(el('span', 'block-type', b.type === 'image' ? 'Gambar' : 'Paragraf'));
+      head.appendChild(el('span', 'block-type', b.type === 'image' ? 'Gambar' : (b.type === 'download' ? 'Tombol Download' : 'Paragraf')));
       var ctrls = el('div', 'block-ctrls');
       ctrls.appendChild(ctrlBtn('▲', 'Naik', i === 0, function () { swap(i, i - 1); }));
       ctrls.appendChild(ctrlBtn('▼', 'Turun', i === blocks.length - 1, function () { swap(i, i + 1); }));
@@ -250,6 +250,8 @@
       if (b.type === 'image') {
         var im = el('img', 'block-img'); im.src = b.url; im.alt = '';
         card.appendChild(im);
+      } else if (b.type === 'download') {
+        card.appendChild(el('p', 'hint', 'Tombol download tampil di posisi ini. Link-nya diisi di kolom "Link download" di atas.'));
       } else {
         var ta = el('textarea', 'block-text');
         ta.rows = 4;
@@ -282,6 +284,12 @@
     renderBlocks(blocks.length - 1);
   });
 
+  $('addDownload').addEventListener('click', function () {
+    if (blocks.some(function (b) { return b.type === 'download'; })) return;
+    blocks.push({ type: 'download' });
+    renderBlocks();
+  });
+
   var blockMsg = $('blockMsg'), addImgBtn = $('addImg');
   addImgBtn.addEventListener('click', function () { imgFile.click(); });
   imgFile.addEventListener('change', function () {
@@ -311,7 +319,7 @@
     $('kategori').value = p.category_id || '';
     $('link').value = p.link_url || '';
     blocks = NP.parseBlocks(p.content).map(function (b) {
-      return b.type === 'image' ? { type: 'image', url: b.url } : { type: 'text', text: b.text };
+      return b.type === 'image' ? { type: 'image', url: b.url } : (b.type === 'download' ? { type: 'download' } : { type: 'text', text: b.text });
     });
     renderBlocks();
     chosen = null; foto.value = '';
@@ -354,9 +362,9 @@
     var categoryId = $('kategori').value || null;
 
     var filled = blocks.filter(function (b) {
-      return b.type === 'image' ? !!b.url : !!(b.text || '').trim();
+      return b.type === 'image' ? !!b.url : (b.type === 'download' ? true : !!(b.text || '').trim());
     }).map(function (b) {
-      return b.type === 'image' ? { type: 'image', url: b.url } : { type: 'text', text: b.text.trim() };
+      return b.type === 'image' ? { type: 'image', url: b.url } : (b.type === 'download' ? { type: 'download' } : { type: 'text', text: b.text.trim() });
     });
 
     if (!title) { setStatus(st, 'Judul belum diisi.', 'err'); return; }

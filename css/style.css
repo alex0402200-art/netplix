@@ -358,3 +358,6 @@ body.admin { background: var(--bg); }
 .foot-nav { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; }
 .foot-nav a { color: var(--ink-2); font-size: 13px; text-decoration: none; }
 .foot-nav a:hover { color: var(--ink); text-decoration: underline; }
+
+/* Tombol download di tengah, bisa diletakkan di antara paragraf */
+.dl-wrap { display: flex; justify-content: center; }
