@@ -388,3 +388,13 @@ body.admin { background: var(--bg); }
 .rich-edit:empty::before { content: attr(data-placeholder); color: var(--dim); }
 .welcome-text div { font-size: 15px; line-height: 1.7; color: var(--ink-2); margin-bottom: 10px; }
 .welcome-text div:last-child { margin-bottom: 0; }
+
+/* Footer dibuat lebih ringkas */
+.site-footer { margin-top: 28px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.foot-cols { gap: 22px; margin-bottom: 10px; }
+.foot-col { gap: 6px; }
+.foot-label { font-size: 12px; }
+.social-btn { width: 40px; height: 40px; }
+.social-btn svg { width: 18px; height: 18px; }
+.foot-nav { gap: 14px; margin-bottom: 8px; }
+.footer-copy { font-size: 11px; }

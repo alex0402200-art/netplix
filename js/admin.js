@@ -473,6 +473,7 @@
       }
       $('fTiktok').value = homeSettings.tiktok_url || '';
       $('fWa').value = waDigits(homeSettings.whatsapp_url);
+      $('fDonasi').value = homeSettings.donasi_url || '';
     });
   }
 
@@ -540,11 +541,14 @@
     var wa = $('fWa').value.replace(/\D/g, '');
     if (wa && wa.charAt(0) === '0') wa = '62' + wa.slice(1);
     if (tk && !/^https:\/\//.test(tk)) { setStatus(footerStatus, 'Link TikTok harus diawali https://', 'err'); return; }
+    var dn = $('fDonasi').value.trim();
+    if (dn && !/^https:\/\//.test(dn)) { setStatus(footerStatus, 'Link donasi harus diawali https://', 'err'); return; }
     btn.disabled = true;
     setStatus(footerStatus, 'Menyimpan…');
     sb.from('site_settings').upsert([
       { key: 'tiktok_url', value: tk },
-      { key: 'whatsapp_url', value: wa ? 'https://wa.me/' + wa : '' }
+      { key: 'whatsapp_url', value: wa ? 'https://wa.me/' + wa : '' },
+      { key: 'donasi_url', value: dn }
     ], { onConflict: 'key' }).then(function (r) {
       if (r.error) throw r.error;
       setStatus(footerStatus, 'Footer tersimpan.', 'ok');

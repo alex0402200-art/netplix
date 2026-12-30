@@ -64,7 +64,22 @@
   /* ---- Footer ---- */
   function isSet(v) { return !!v && String(v).indexOf('ISI_') === -1; }
 
+  // Ikon donasi (hati), lainnya pakai ikon bawaan
   function socialIcon(kind) {
+    if (kind !== 'donasi') return socialIconBase(kind);
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z');
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '2');
+    p.setAttribute('stroke-linejoin', 'round');
+    s.appendChild(p);
+    return s;
+  }
+  function socialIconBase(kind) {
     var s = document.createElementNS(SVGNS, 'svg');
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('aria-hidden', 'true');
@@ -90,7 +105,8 @@
     cols.className = 'foot-cols';
     [
       ['tiktok', 'Follow us', 'TikTok', L.tiktok],
-      ['whatsapp', 'Contact us', 'WhatsApp', L.wa]
+      ['whatsapp', 'Contact us', 'WhatsApp', L.wa],
+      ['donasi', 'Dukung kami', 'Donasi', L.donasi]
     ].forEach(function (s) {
       var url = safeUrl(s[3]);
       if (!url || !isSet(s[3])) return;
@@ -202,25 +218,40 @@
     return t.split(/\n+/).map(function (s) { return '<div>' + esc(s.trim()) + '</div>'; }).join('');
   }
 
-  // Footer: tampil dari config.js dulu, lalu diganti link dari database (diatur di admin)
+  // Link footer & halaman Contact: dari config.js dulu, lalu diganti dari database (diatur di admin)
+  function applyLinks(L) {
+    buildFooter(L);
+    document.querySelectorAll('[data-link]').forEach(function (a) {
+      var kind = a.getAttribute('data-link');
+      var raw = kind === 'wa' ? L.wa : (kind === 'tiktok' ? L.tiktok : L.donasi);
+      var url = isSet(raw) ? safeUrl(raw) : null;
+      var holder = a.closest('p') || a;
+      holder.hidden = !url;
+      if (!url) return;
+      a.href = url;
+      var m = kind === 'wa' ? /wa\.me\/(\d+)/.exec(url) : (kind === 'tiktok' ? /@([^/?#]+)/.exec(url) : null);
+      if (m) a.textContent = kind === 'wa' ? '0' + m[1].replace(/^62/, '') : '@' + m[1];
+    });
+  }
+
   function initFooter() {
     var C = window.APP_CONFIG || {};
-    buildFooter();
+    applyLinks({ tiktok: C.TIKTOK_URL, wa: C.WHATSAPP_URL, donasi: C.DONASI_URL });
     if (!C.SUPABASE_URL || !C.SUPABASE_KEY || String(C.SUPABASE_URL).indexOf('ISI_') !== -1) return;
     var base = String(C.SUPABASE_URL).replace(/\/+$/, '');
     var h = { apikey: C.SUPABASE_KEY };
     if (/^eyJ/.test(C.SUPABASE_KEY)) h.Authorization = 'Bearer ' + C.SUPABASE_KEY;
-    fetch(base + '/rest/v1/site_settings?select=key,value&key=in.(tiktok_url,whatsapp_url)', { headers: h })
+    fetch(base + '/rest/v1/site_settings?select=key,value&key=in.(tiktok_url,whatsapp_url,donasi_url)', { headers: h })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         var m = {};
         (Array.isArray(rows) ? rows : []).forEach(function (r) { m[r.key] = r.value || ''; });
-        if (!('tiktok_url' in m) && !('whatsapp_url' in m)) return;
-        buildFooter({
+        applyLinks({
           tiktok: 'tiktok_url' in m ? m.tiktok_url : C.TIKTOK_URL,
-          wa: 'whatsapp_url' in m ? m.whatsapp_url : C.WHATSAPP_URL
+          wa: 'whatsapp_url' in m ? m.whatsapp_url : C.WHATSAPP_URL,
+          donasi: 'donasi_url' in m ? m.donasi_url : C.DONASI_URL
         });
-      }).catch(function () { /* tetap pakai footer dari config.js */ });
+      }).catch(function () { /* tetap pakai link dari config.js */ });
   }
 
   window.NP = {
