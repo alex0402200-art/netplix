@@ -115,31 +115,41 @@
 
     <div class="pane" data-pane="beranda" hidden>
     <section class="a-block">
-      <h2 class="a-sub">Halaman depan</h2>
-      <p class="hint">Banner ditampilkan lebar penuh di paling atas halaman utama. Ukuran yang disarankan 16:9, misalnya 1280 x 720.</p>
+      <h2 class="a-sub">Sampul</h2>
+      <div id="bannerPreview" class="banner-preview">Belum ada banner</div>
+      <button id="pilihBanner" class="btn" type="button">Ganti banner</button>
+      <input id="bannerFile" type="file" accept="image/*" hidden>
+      <p id="bannerStatus" class="status" role="status"></p>
+    </section>
 
-      <div class="field">
-        <span>Banner</span>
-        <div id="bannerPreview" class="banner-preview">Belum ada banner</div>
-        <div class="block-actions">
-          <button id="pilihBanner" class="btn ghost small" type="button">Pilih gambar</button>
-          <button id="btnHapusBanner" class="btn ghost small" type="button" hidden>Hapus banner</button>
-        </div>
-        <input id="bannerFile" type="file" accept="image/*" hidden>
+    <section class="a-block">
+      <h2 class="a-sub">Kata sambutan</h2>
+      <div class="rich-tools">
+        <button type="button" class="fmt fmt-b" data-cmd="bold">B</button>
+        <button type="button" class="fmt fmt-i" data-cmd="italic">I</button>
+        <button type="button" class="fmt" data-cmd="justifyLeft">Kiri</button>
+        <button type="button" class="fmt" data-cmd="justifyCenter">Tengah</button>
+        <button type="button" class="fmt" data-cmd="justifyRight">Kanan</button>
+        <button type="button" class="fmt" data-cmd="justifyFull">Rata</button>
+        <button type="button" class="fmt" data-cmd="size2">Kecil</button>
+        <button type="button" class="fmt" data-cmd="size3">Normal</button>
+        <button type="button" class="fmt" data-cmd="size5">Besar</button>
       </div>
+      <div id="welcomeEdit" class="rich-edit" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Tulis kata sambutan..."></div>
+      <button id="btnWelcome" class="btn" type="button">Simpan sambutan</button>
+      <p id="welcomeStatus" class="status" role="status"></p>
+    </section>
 
-      <form id="formHome" novalidate>
-        <div class="field">
-          <span>Teks sambutan</span>
-          <p class="hint">Tiap paragraf bisa diatur rata kiri, tengah, kanan, atau rata kiri-kanan, lalu dibuat tebal (B) atau miring (I).</p>
-          <div id="welcomeBlocks" class="blocks"></div>
-          <div class="block-actions">
-            <button id="addWelcome" class="btn ghost small" type="button">+ Paragraf</button>
-          </div>
-        </div>
-        <button id="btnHome" class="btn" type="submit">Simpan halaman depan</button>
-        <p id="homeStatus" class="status" role="status"></p>
-      </form>
+    <section class="a-block">
+      <h2 class="a-sub">Footer</h2>
+      <label class="field"><span>Link TikTok</span>
+        <input id="fTiktok" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@...">
+      </label>
+      <label class="field"><span>Nomor WhatsApp</span>
+        <input id="fWa" type="tel" inputmode="tel" autocomplete="off" placeholder="082xxxxxxxxx">
+      </label>
+      <button id="btnFooter" class="btn" type="button">Simpan footer</button>
+      <p id="footerStatus" class="status" role="status"></p>
     </section>
     </div>
 

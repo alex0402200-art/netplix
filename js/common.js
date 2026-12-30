@@ -77,7 +77,9 @@
     return s;
   }
 
-  function buildFooter() {
+  function buildFooter(links) {
+    var CFG = window.APP_CONFIG || {};
+    var L = links || { tiktok: CFG.TIKTOK_URL, wa: CFG.WHATSAPP_URL };
     var foot = document.getElementById('footer');
     if (!foot) return;
     var C = window.APP_CONFIG || {};
@@ -87,8 +89,8 @@
     var cols = document.createElement('div');
     cols.className = 'foot-cols';
     [
-      ['tiktok', 'Follow us', 'TikTok', C.TIKTOK_URL],
-      ['whatsapp', 'Contact us', 'WhatsApp', C.WHATSAPP_URL]
+      ['tiktok', 'Follow us', 'TikTok', L.tiktok],
+      ['whatsapp', 'Contact us', 'WhatsApp', L.wa]
     ].forEach(function (s) {
       var url = safeUrl(s[3]);
       if (!url || !isSet(s[3])) return;
@@ -152,15 +154,86 @@
       .map(function (s) { return { text: s, align: 'left', b: false, i: false }; });
   }
 
+  /* ---- Teks kaya (kata sambutan): hanya tag aman yang dipertahankan ---- */
+  var FONT_EM = { '1': '0.7em', '2': '0.85em', '3': '1em', '4': '1.15em', '5': '1.35em', '6': '1.6em', '7': '1.9em' };
+  var ALIGN_OK = { left: 1, center: 1, right: 1, justify: 1 };
+  var TAG_MAP = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', DIV: 'div', P: 'p', SPAN: 'span', FONT: 'span' };
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function cleanRich(html) {
+    var src = document.createElement('div');
+    src.innerHTML = String(html || '');
+    var out = document.createElement('div');
+    (function walk(from, to) {
+      Array.prototype.forEach.call(from.childNodes, function (n) {
+        if (n.nodeType === 3) { to.appendChild(document.createTextNode(n.nodeValue)); return; }
+        if (n.nodeType !== 1) return;
+        var name = TAG_MAP[n.tagName];
+        if (!name) { walk(n, to); return; }   // tag lain dibuang, isinya tetap
+        var node = document.createElement(name);
+        if (name === 'div' || name === 'p' || name === 'span') {
+          var align = (n.style && n.style.textAlign) || '';
+          if (ALIGN_OK[align]) node.style.textAlign = align;
+          var size = '';
+          if (n.tagName === 'FONT') size = FONT_EM[n.getAttribute('size')] || '';
+          else if (n.style && /^\d+(\.\d+)?(em|px)$/.test(n.style.fontSize || '')) size = n.style.fontSize;
+          if (size) node.style.fontSize = size;
+        }
+        walk(n, node);
+        to.appendChild(node);
+      });
+    })(src, out);
+    return out.innerHTML;
+  }
+  // Data sambutan lama (JSON paragraf atau teks biasa) diubah jadi HTML
+  function welcomeHtml(raw) {
+    var t = String(raw || '').trim();
+    if (!t) return '';
+    if (t.charAt(0) === '<') return t;
+    if (t.charAt(0) === '[') {
+      return parseWelcome(t).map(function (p) {
+        var inner = esc(p.text);
+        if (p.i) inner = '<i>' + inner + '</i>';
+        if (p.b) inner = '<b>' + inner + '</b>';
+        return '<div style="text-align:' + p.align + '">' + inner + '</div>';
+      }).join('');
+    }
+    return t.split(/\n+/).map(function (s) { return '<div>' + esc(s.trim()) + '</div>'; }).join('');
+  }
+
+  // Footer: tampil dari config.js dulu, lalu diganti link dari database (diatur di admin)
+  function initFooter() {
+    var C = window.APP_CONFIG || {};
+    buildFooter();
+    if (!C.SUPABASE_URL || !C.SUPABASE_KEY || String(C.SUPABASE_URL).indexOf('ISI_') !== -1) return;
+    var base = String(C.SUPABASE_URL).replace(/\/+$/, '');
+    var h = { apikey: C.SUPABASE_KEY };
+    if (/^eyJ/.test(C.SUPABASE_KEY)) h.Authorization = 'Bearer ' + C.SUPABASE_KEY;
+    fetch(base + '/rest/v1/site_settings?select=key,value&key=in.(tiktok_url,whatsapp_url)', { headers: h })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var m = {};
+        (Array.isArray(rows) ? rows : []).forEach(function (r) { m[r.key] = r.value || ''; });
+        if (!('tiktok_url' in m) && !('whatsapp_url' in m)) return;
+        buildFooter({
+          tiktok: 'tiktok_url' in m ? m.tiktok_url : C.TIKTOK_URL,
+          wa: 'whatsapp_url' in m ? m.whatsapp_url : C.WHATSAPP_URL
+        });
+      }).catch(function () { /* tetap pakai footer dari config.js */ });
+  }
+
   window.NP = {
     safeUrl: safeUrl,
     parseBlocks: parseBlocks,
     parseWelcome: parseWelcome,
+    welcomeHtml: welcomeHtml,
+    cleanRich: cleanRich,
     plainText: plainText,
     readMinutes: readMinutes,
     excerptOf: excerptOf,
     dateId: dateId
   };
 
-  buildFooter();
+  initFooter();
 })();

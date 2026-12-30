@@ -441,12 +441,11 @@
     b.addEventListener('click', function () { showPane(b.dataset.go); });
   });
 
-  /* ---- Halaman depan: banner sampul & teks sambutan ----
-     Disimpan di tabel site_settings (lihat supabase/migrate-home.sql):
-     banner_url, banner_path, welcome_text */
+  /* ---- Beranda: sampul, kata sambutan, dan footer ---- */
   var homeSettings = {};
-  var bannerPick = null, bannerPreviewUrl = null;
-  var bannerFile = $('bannerFile'), homeStatus = $('homeStatus');
+  var bannerFile = $('bannerFile'), bannerStatus = $('bannerStatus');
+  var welcomeEdit = $('welcomeEdit'), welcomeStatus = $('welcomeStatus');
+  var footerStatus = $('footerStatus');
 
   function showBannerPreview(url) {
     var box = $('bannerPreview');
@@ -458,145 +457,100 @@
       box.textContent = 'Belum ada banner';
     }
   }
+  function waDigits(url) {
+    var m = /wa\.me\/(\d+)/.exec(url || '');
+    return m ? m[1] : '';
+  }
 
   function loadHomeSettings() {
     sb.from('site_settings').select('key,value').then(function (r) {
-      if (r.error) { setStatus(homeStatus, niceError(r.error), 'err'); return; }
+      if (r.error) { setStatus(bannerStatus, niceError(r.error), 'err'); return; }
       homeSettings = {};
       (r.data || []).forEach(function (row) { homeSettings[row.key] = row.value || ''; });
-      if (!bannerPick) showBannerPreview(homeSettings.banner_url);
-      welcomeList = NP.parseWelcome(homeSettings.welcome_text);
-      renderWelcome();
-      $('btnHapusBanner').hidden = !homeSettings.banner_url;
+      showBannerPreview(homeSettings.banner_url);
+      if (document.activeElement !== welcomeEdit) {
+        welcomeEdit.innerHTML = NP.cleanRich(NP.welcomeHtml(homeSettings.welcome_text));
+      }
+      $('fTiktok').value = homeSettings.tiktok_url || '';
+      $('fWa').value = waDigits(homeSettings.whatsapp_url);
     });
   }
 
-  /* ---- Paragraf sambutan: rata & gaya per paragraf ---- */
-  var welcomeList = [];
-
-  function renderWelcome() {
-    var box = $('welcomeBlocks');
-    box.textContent = '';
-    if (!welcomeList.length) box.appendChild(el('p', 'hint', 'Belum ada paragraf. Tekan "+ Paragraf".'));
-    welcomeList.forEach(function (p, i) {
-      var card = el('div', 'block');
-      var head = el('div', 'block-head');
-      head.appendChild(el('span', 'block-type', 'Paragraf ' + (i + 1)));
-      var ctrls = el('div', 'block-ctrls');
-      ctrls.appendChild(ctrlBtn('▲', 'Naik', i === 0, function () { swapWelcome(i, i - 1); }));
-      ctrls.appendChild(ctrlBtn('▼', 'Turun', i === welcomeList.length - 1, function () { swapWelcome(i, i + 1); }));
-      ctrls.appendChild(ctrlBtn('✕', 'Hapus', false, function () { welcomeList.splice(i, 1); renderWelcome(); }));
-      head.appendChild(ctrls);
-      card.appendChild(head);
-
-      var tools = el('div', 'fmt-tools');
-      [['left', 'Kiri'], ['center', 'Tengah'], ['right', 'Kanan'], ['justify', 'Rata']].forEach(function (a) {
-        var b = el('button', 'fmt' + (p.align === a[0] ? ' on' : ''), a[1]);
-        b.type = 'button';
-        b.addEventListener('click', function () { p.align = a[0]; renderWelcome(); });
-        tools.appendChild(b);
-      });
-      var bold = el('button', 'fmt fmt-b' + (p.b ? ' on' : ''), 'B');
-      bold.type = 'button';
-      bold.addEventListener('click', function () { p.b = !p.b; renderWelcome(); });
-      var ital = el('button', 'fmt fmt-i' + (p.i ? ' on' : ''), 'I');
-      ital.type = 'button';
-      ital.addEventListener('click', function () { p.i = !p.i; renderWelcome(); });
-      tools.appendChild(bold);
-      tools.appendChild(ital);
-      card.appendChild(tools);
-
-      var ta = el('textarea', 'block-text');
-      ta.rows = 3;
-      ta.placeholder = 'Tulis paragraf sambutan...';
-      ta.value = p.text;
-      ta.style.textAlign = p.align;
-      ta.style.fontWeight = p.b ? '700' : '400';
-      ta.style.fontStyle = p.i ? 'italic' : 'normal';
-      ta.addEventListener('input', function () { p.text = ta.value; });
-      card.appendChild(ta);
-      box.appendChild(card);
-    });
-  }
-  function swapWelcome(i, j) {
-    if (j < 0 || j >= welcomeList.length) return;
-    var t = welcomeList[i]; welcomeList[i] = welcomeList[j]; welcomeList[j] = t;
-    renderWelcome();
-  }
-  $('addWelcome').addEventListener('click', function () {
-    welcomeList.push({ text: '', align: 'left', b: false, i: false });
-    renderWelcome();
-  });
-
+  /* Ganti banner: langsung diunggah dan disimpan */
   $('pilihBanner').addEventListener('click', function () { bannerFile.click(); });
   bannerFile.addEventListener('change', function () {
     var f = bannerFile.files && bannerFile.files[0];
+    bannerFile.value = '';
     if (!f) return;
-    if (!/^image\//.test(f.type)) {
-      bannerFile.value = '';
-      setStatus(homeStatus, 'File harus berupa gambar.', 'err');
-      return;
-    }
-    bannerPick = f;
-    if (bannerPreviewUrl) URL.revokeObjectURL(bannerPreviewUrl);
-    bannerPreviewUrl = URL.createObjectURL(f);
-    showBannerPreview(bannerPreviewUrl);
-    setStatus(homeStatus, 'Gambar dipilih. Tekan "Simpan halaman depan" untuk menerapkannya.', '');
-  });
-
-  $('formHome').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = $('btnHome');
-    var welcomeRaw = JSON.stringify(welcomeList
-      .filter(function (p) { return p.text.trim(); })
-      .map(function (p) { return { text: p.text.trim(), align: p.align, b: !!p.b, i: !!p.i }; }));
+    if (!/^image\//.test(f.type)) { setStatus(bannerStatus, 'File harus berupa gambar.', 'err'); return; }
+    var btn = $('pilihBanner');
     var oldPath = homeSettings.banner_path || '';
     var newUp = null;
     btn.disabled = true;
-    setStatus(homeStatus, 'Menyimpan…');
-
-    var step = bannerPick
-      ? prepareImage(bannerPick, 1280, 720).then(uploadBlob).then(function (up) { newUp = up; return up; })
-      : Promise.resolve(null);
-
-    step.then(function (up) {
-      var rows = [{ key: 'welcome_text', value: welcomeRaw }];
-      if (up) {
-        rows.push({ key: 'banner_url', value: up.url });
-        rows.push({ key: 'banner_path', value: up.path });
-      }
-      return sb.from('site_settings').upsert(rows, { onConflict: 'key' }).then(function (r) {
-        if (r.error) throw r.error;
-      });
-    }).then(function () {
-      // banner lama dibuang kalau sudah diganti
-      if (newUp && oldPath) sb.storage.from(BUCKET).remove([oldPath]);
-      bannerPick = null; bannerFile.value = '';
+    setStatus(bannerStatus, 'Mengunggah banner…');
+    prepareImage(f, 1280, 720).then(uploadBlob).then(function (up) {
+      newUp = up;
+      return sb.from('site_settings').upsert(
+        [{ key: 'banner_url', value: up.url }, { key: 'banner_path', value: up.path }],
+        { onConflict: 'key' });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (oldPath) sb.storage.from(BUCKET).remove([oldPath]);
+      setStatus(bannerStatus, 'Banner sudah diganti.', 'ok');
       loadHomeSettings();
-      setStatus(homeStatus, 'Halaman depan tersimpan.', 'ok');
     }).catch(function (err) {
       if (newUp) sb.storage.from(BUCKET).remove([newUp.path]);
-      setStatus(homeStatus, niceError(err), 'err');
+      setStatus(bannerStatus, niceError(err), 'err');
     }).then(function () {
       btn.disabled = false;
     });
   });
 
-  $('btnHapusBanner').addEventListener('click', function () {
-    if (!window.confirm('Hapus banner dari halaman depan?')) return;
-    var btn = $('btnHapusBanner');
-    var oldPath = homeSettings.banner_path || '';
+  /* Toolbar kata sambutan: tombol tidak mencuri fokus dari teks */
+  document.querySelectorAll('.rich-tools button').forEach(function (b) {
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    b.addEventListener('click', function () {
+      var cmd = b.dataset.cmd;
+      welcomeEdit.focus();
+      if (cmd.indexOf('size') === 0) document.execCommand('fontSize', false, cmd.slice(4));
+      else document.execCommand(cmd, false, null);
+    });
+  });
+
+  $('btnWelcome').addEventListener('click', function () {
+    var btn = this;
+    var plain = welcomeEdit.textContent.trim();
+    var value = plain ? NP.cleanRich(welcomeEdit.innerHTML) : '';
     btn.disabled = true;
-    sb.from('site_settings').delete().in('key', ['banner_url', 'banner_path']).select('key').then(function (r) {
+    setStatus(welcomeStatus, 'Menyimpan…');
+    sb.from('site_settings').upsert([{ key: 'welcome_text', value: value }], { onConflict: 'key' }).then(function (r) {
       if (r.error) throw r.error;
-      if (!r.data || !r.data.length) throw new Error('row-level security');
-      if (oldPath) return sb.storage.from(BUCKET).remove([oldPath]);
-    }).then(function () {
-      bannerPick = null; bannerFile.value = '';
+      setStatus(welcomeStatus, 'Kata sambutan tersimpan.', 'ok');
       loadHomeSettings();
-      setStatus(homeStatus, 'Banner dihapus.', 'ok');
     }).catch(function (err) {
-      setStatus(homeStatus, niceError(err), 'err');
+      setStatus(welcomeStatus, niceError(err), 'err');
+    }).then(function () {
+      btn.disabled = false;
+    });
+  });
+
+  $('btnFooter').addEventListener('click', function () {
+    var btn = this;
+    var tk = $('fTiktok').value.trim();
+    var wa = $('fWa').value.replace(/\D/g, '');
+    if (wa && wa.charAt(0) === '0') wa = '62' + wa.slice(1);
+    if (tk && !/^https:\/\//.test(tk)) { setStatus(footerStatus, 'Link TikTok harus diawali https://', 'err'); return; }
+    btn.disabled = true;
+    setStatus(footerStatus, 'Menyimpan…');
+    sb.from('site_settings').upsert([
+      { key: 'tiktok_url', value: tk },
+      { key: 'whatsapp_url', value: wa ? 'https://wa.me/' + wa : '' }
+    ], { onConflict: 'key' }).then(function (r) {
+      if (r.error) throw r.error;
+      setStatus(footerStatus, 'Footer tersimpan.', 'ok');
+      loadHomeSettings();
+    }).catch(function (err) {
+      setStatus(footerStatus, niceError(err), 'err');
     }).then(function () {
       btn.disabled = false;
     });

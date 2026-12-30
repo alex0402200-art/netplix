@@ -37,7 +37,7 @@
   var qs = new URLSearchParams(location.search);
   var state = {
     posts: [], categories: [],
-    banner: null, welcome: [],
+    banner: null, welcome: '',
     cat: qs.get('cat') || '', q: qs.get('q') || ''
   };
 
@@ -59,10 +59,10 @@
       var s = {};
       (Array.isArray(rows) ? rows : []).forEach(function (r) { s[r.key] = r.value || ''; });
       state.banner = NP.safeUrl(s.banner_url);
-      state.welcome = NP.parseWelcome(s.welcome_text);
+      state.welcome = String(s.welcome_text || '');
     }).catch(function () {
       state.banner = null;
-      state.welcome = [];
+      state.welcome = '';
     });
   }
   function loadData() {
@@ -118,14 +118,9 @@
 
     var box = $('welcomeText');
     box.textContent = '';
-    if (onHome && state.welcome.length) {
-      state.welcome.forEach(function (w) {
-        var p = el('p', null, w.text);
-        p.style.textAlign = w.align;
-        if (w.b) p.style.fontWeight = '700';
-        if (w.i) p.style.fontStyle = 'italic';
-        box.appendChild(p);
-      });
+    var html = onHome ? NP.cleanRich(NP.welcomeHtml(state.welcome)) : '';
+    if (html) {
+      box.innerHTML = html;
       $('welcome').hidden = false;
     } else {
       $('welcome').hidden = true;
